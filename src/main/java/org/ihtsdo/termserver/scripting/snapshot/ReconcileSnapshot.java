@@ -76,7 +76,11 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
 		getSnapshotConfiguration().setLoadOtherReferenceSets(true);
 		inScopeModules = new LinkedHashSet<>(getInScopeModules(true));
 		if (inScopeModules.isEmpty()) {
-			throw new TermServerScriptException("Unable to determine the modules of " + project.getKey() + ".  Check its code system's metadata.");
+			//No code system metadata (eg MAIN), so go with the source modules the user confirmed
+			inScopeModules.addAll(sourceModuleIds);
+		}
+		if (inScopeModules.isEmpty()) {
+			throw new TermServerScriptException("Unable to determine the modules of " + project.getKey() + ".  Check its code system's metadata or supply source modules.");
 		}
 		runDetails.add(new String[] {RUN_DETAILS, "Project", project.getKey() + " on " + project.getBranchPath()});
 		inScopeModules.forEach(m -> runDetails.add(new String[] {RUN_DETAILS, "In scope module", m}));
