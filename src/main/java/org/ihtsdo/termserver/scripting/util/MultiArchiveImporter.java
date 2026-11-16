@@ -10,6 +10,7 @@ import org.ihtsdo.otf.rest.client.terminologyserver.pojo.Task;
 import org.ihtsdo.termserver.scripting.TermServerScript;
 import org.ihtsdo.termserver.scripting.client.TermServerClient.ImportType;
 import org.ihtsdo.termserver.scripting.fixes.BatchFix;
+import org.snomed.otf.script.dao.Highlight;
 import org.snomed.otf.script.dao.ReportSheetManager;
 
 import org.slf4j.Logger;
@@ -108,6 +109,7 @@ public class MultiArchiveImporter extends BatchFix {
 
 	public void importArchive(File thisArchive) throws TermServerScriptException {
 		String result = "OK";
+		Highlight highlight = null;
 		Task task = mode == MODE.ALL_ARCHIVES_IN_ONE_TASK ? lastTaskCreated : null;
 		try {
 			if (task == null) {
@@ -130,6 +132,8 @@ public class MultiArchiveImporter extends BatchFix {
 				if (classifyTasks && mode == MODE.TASK_PER_ARCHIVE) {
 					classify(task);
 				}
+				//Only an archive actually loaded gets the green light, not a dry run's "OK"
+				highlight = Highlight.GREEN;
 			}
 		} catch (Exception e) {
 			LOGGER.error("Failure to import {}", thisArchive, e);
@@ -137,7 +141,7 @@ public class MultiArchiveImporter extends BatchFix {
 		}
 		String taskKey = task == null ? "N/A" : task.getKey();
 		String assignedAuthor = task == null ? "N/A" : task.getAssignedAuthor();
-		report(reportTabIdx, taskKey, thisArchive.getName(), assignedAuthor, result);
+		report(reportTabIdx, highlight, taskKey, thisArchive.getName(), assignedAuthor, result);
 	}
 
 	private void classify(Task task) throws TermServerScriptException {
