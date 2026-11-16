@@ -43,6 +43,9 @@ public class MultiArchiveImporter extends BatchFix {
 	//Callers sharing their report manager may need the import results written to a tab of their own
 	private int reportTabIdx = PRIMARY_REPORT;
 
+	//When set, archives are imported as a release patch, so rows keep their effectiveTime (-1 = replace any)
+	private Integer patchReleaseVersion;
+
 	public static void main(String[] args) throws TermServerScriptException {
 		MultiArchiveImporter importer = new MultiArchiveImporter(null);
 		try {
@@ -116,7 +119,11 @@ public class MultiArchiveImporter extends BatchFix {
 			}
 
 			if (!dryRun) {
-				tsClient.importArchive(task.getBranchPath(), ImportType.DELTA, thisArchive);
+				if (patchReleaseVersion == null) {
+					tsClient.importArchive(task.getBranchPath(), ImportType.DELTA, thisArchive);
+				} else {
+					tsClient.importReleasePatch(task.getBranchPath(), thisArchive, patchReleaseVersion);
+				}
 				if (!existingTaskBeingUsed) {
 					updateTask(task);
 				}
@@ -153,6 +160,10 @@ public class MultiArchiveImporter extends BatchFix {
 
 	public void setMode(MODE mode) {
 		this.mode = mode;
+	}
+
+	public void setPatchReleaseVersion(Integer patchReleaseVersion) {
+		this.patchReleaseVersion = patchReleaseVersion;
 	}
 
 	public void setTaskSummary(String taskSummary) {

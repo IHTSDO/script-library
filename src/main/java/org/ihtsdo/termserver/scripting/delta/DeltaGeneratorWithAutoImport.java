@@ -28,7 +28,7 @@ public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 
 	protected void importArchiveToTask(File archive) throws TermServerScriptException {
 		this.archive = archive;
-		importer = new MultiArchiveImporter(this);
+		importer = createImporter();
 		boolean proceed = reviewSettingsWithUser();
 
 		if (proceed) {
@@ -48,7 +48,15 @@ public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 		reviewExistingTaskOption();
 		reviewAuthor();
 
-		return ui.askYesNo("Ready to import into a task in " + projectName, true);
+		return ui.askYesNo("Ready to " + getImportDescription() + " into a task in " + projectName, true);
+	}
+
+	protected MultiArchiveImporter createImporter() {
+		return new MultiArchiveImporter(this);
+	}
+
+	protected String getImportDescription() {
+		return "import";
 	}
 
 	protected boolean checkProceed() {
