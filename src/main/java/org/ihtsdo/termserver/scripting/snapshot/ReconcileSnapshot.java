@@ -33,7 +33,7 @@ import org.snomed.otf.script.dao.Highlight;
  * own modules.  A delta is output to restore any component that differs from, or is missing from, the
  * Terminology Server, keeping its published effective time.  Components only the Terminology Server holds
  * cannot be removed via RF2, so they are listed on the NEEDS DELETED tab.
- * NB the export is saved to the working directory.  Pass it back in with -f to skip exporting next time.
+ * NB the export is saved to ./snapshots.  Pass it back in with -f to skip exporting next time.
  */
 public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
 
@@ -55,6 +55,7 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
 	private static final String NEEDS_DELETED = "Only in Terminology Server - NEEDS DELETED";
 	private static final String OUTPUT = "Output";
 	private static final String CONCEPTS_WRITTEN = "Concepts written to delta";
+	private static final String EXPORT_DIR = "snapshots";
 
 	//Files classified as this type hold refset members we only know generically, by the header's field names
 	private static final ComponentType GENERIC_REFSET = ComponentType.UNKNOWN;
@@ -96,10 +97,15 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
 	}
 
 	private File exportSnapshot() throws TermServerScriptException {
+		File exportDir = new File(EXPORT_DIR);
+		if (!exportDir.isDirectory() && !exportDir.mkdirs()) {
+			throw new TermServerScriptException("Unable to create directory " + exportDir.getAbsolutePath());
+		}
 		String timestamp = new SimpleDateFormat("yyyyMMdd-HHmmss").format(new Date());
-		File snapshot = new File("snapshot_export_" + project.getKey() + "_" + timestamp + ".zip");
-		LOGGER.info("Exporting {} snapshot to {} - pass this file with -f to reuse it next time", project.getBranchPath(), snapshot.getAbsolutePath());
+		File snapshot = new File(exportDir, "snapshot_export_" + project.getKey() + "_" + timestamp + ".zip");
+		println("Exporting " + project.getBranchPath() + " snapshot to " + snapshot.getAbsolutePath());
 		getTSClient().export(project.getBranchPath(), null, ExportType.UNPUBLISHED, ExtractType.SNAPSHOT, snapshot, false);
+		println("Snapshot saved to " + snapshot.getAbsolutePath() + " - pass this file with -f to reuse it next time");
 		return snapshot;
 	}
 
