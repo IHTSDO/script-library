@@ -117,7 +117,7 @@ public class ImportClinicalLoincTerms extends LoincScript {
 		return false;
 	}
 
-	private void reportConflict(String loincNum, String detail) throws TermServerScriptException {
+	private void reportConflict(String loincNum, String detail) {
 		LOGGER.error("{}: {}", loincNum, detail);
 		reportMapIssue(loincNum, "", Severity.CRITICAL, "LOINC alternate identifier conflict, term skipped", detail);
 		incrementSummaryCount(CLINICAL_MAP, "CRITICAL - LOINC alternate identifier conflict");

@@ -83,7 +83,7 @@ public class TermConceptMapManager extends AbstractMapManager implements LoincSc
 		return status.equals(STATUS_ACCEPTED) || (ALLOW_DRAFT_MAPPINGS && status.equals(STATUS_DRAFT));
 	}
 
-	private void removeSharedTargets() throws TermServerScriptException {
+	private void removeSharedTargets() {
 		//See LE-189.  Where several terms are equivalent to the same concept, we can't say which is right
 		Map<Concept, List<LoincTerm>> termsByConcept = conceptMap.entrySet().stream()
 				.collect(Collectors.groupingBy(Map.Entry::getValue,

@@ -21,7 +21,7 @@ import org.ihtsdo.otf.rest.client.terminologyserver.pojo.RefsetMember;
 import org.ihtsdo.otf.utils.StringUtils;
 import org.ihtsdo.termserver.scripting.client.TermServerClient.ExportType;
 import org.ihtsdo.termserver.scripting.client.TermServerClient.ExtractType;
-import org.ihtsdo.termserver.scripting.delta.DeltaGeneratorWithAutoPatchImport;
+import org.ihtsdo.termserver.scripting.delta.DeltaGeneratorWithAutoImport;
 import org.ihtsdo.termserver.scripting.domain.*;
 import org.ihtsdo.termserver.scripting.util.SnomedUtils;
 import org.snomed.otf.script.dao.Highlight;
@@ -35,7 +35,7 @@ import org.snomed.otf.script.dao.Highlight;
  * cannot be removed via RF2, so they are listed on the NEEDS DELETED tab.
  * NB the export is saved to ./snapshots.  Pass it back in with -f to skip exporting next time.
  */
-public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
+public class ReconcileSnapshot extends DeltaGeneratorWithAutoImport {
 
 	private static final int SUMMARY_TAB = PRIMARY_REPORT;
 	private static final int NEEDS_DELETED_TAB = 1;
@@ -69,6 +69,12 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoPatchImport {
 
 	public static void main(String[] args) throws TermServerScriptException {
 		new ReconcileSnapshot().standardExecution(args);
+	}
+
+	@Override
+	protected boolean isPatchImport() {
+		//Restoring published state, so rows must keep their effective time
+		return true;
 	}
 
 	@Override

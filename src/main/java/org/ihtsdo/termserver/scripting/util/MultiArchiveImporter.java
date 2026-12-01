@@ -113,25 +113,15 @@ public class MultiArchiveImporter extends BatchFix {
 		Task task = mode == MODE.ALL_ARCHIVES_IN_ONE_TASK ? lastTaskCreated : null;
 		try {
 			if (task == null) {
-				task = new Task(null, getNextAuthor(), getNextReviewer());
-				task.setProjectKey(project.getKey());
-				lastTaskCreated = task;
-				task.setSummary(taskSummary == null ? "Import " + thisArchive.getName() : taskSummary);
-				taskHelper.createTask(task);
+				task = createImportTask(thisArchive);
 			}
 
 			if (!dryRun) {
-				if (patchReleaseVersion == null) {
-					tsClient.importArchive(task.getBranchPath(), ImportType.DELTA, thisArchive);
-				} else {
-					tsClient.importReleasePatch(task.getBranchPath(), thisArchive, patchReleaseVersion);
-				}
+				loadArchiveIntoTask(thisArchive, task);
 				if (!existingTaskBeingUsed) {
 					updateTask(task);
 				}
-				if (classifyTasks && mode == MODE.TASK_PER_ARCHIVE) {
-					classify(task);
-				}
+				classifyIfRequired(task);
 				//Only an archive actually loaded gets the green light, not a dry run's "OK"
 				highlight = Highlight.GREEN;
 			}
@@ -142,6 +132,29 @@ public class MultiArchiveImporter extends BatchFix {
 		String taskKey = task == null ? "N/A" : task.getKey();
 		String assignedAuthor = task == null ? "N/A" : task.getAssignedAuthor();
 		report(reportTabIdx, highlight, taskKey, thisArchive.getName(), assignedAuthor, result);
+	}
+
+	private Task createImportTask(File thisArchive) throws TermServerScriptException {
+		Task task = new Task(null, getNextAuthor(), getNextReviewer());
+		task.setProjectKey(project.getKey());
+		lastTaskCreated = task;
+		task.setSummary(taskSummary == null ? "Import " + thisArchive.getName() : taskSummary);
+		taskHelper.createTask(task);
+		return task;
+	}
+
+	private void loadArchiveIntoTask(File thisArchive, Task task) throws TermServerScriptException {
+		if (patchReleaseVersion == null) {
+			tsClient.importArchive(task.getBranchPath(), ImportType.DELTA, thisArchive);
+		} else {
+			tsClient.importReleasePatch(task.getBranchPath(), thisArchive, patchReleaseVersion);
+		}
+	}
+
+	private void classifyIfRequired(Task task) throws TermServerScriptException {
+		if (classifyTasks && mode == MODE.TASK_PER_ARCHIVE) {
+			classify(task);
+		}
 	}
 
 	private void classify(Task task) throws TermServerScriptException {

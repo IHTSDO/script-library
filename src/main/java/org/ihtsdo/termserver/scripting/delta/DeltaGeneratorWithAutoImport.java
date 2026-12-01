@@ -12,6 +12,9 @@ import java.util.List;
 
 public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 
+	//Snowstorm's special case allowing a patch to replace any effectiveTime
+	private static final int PATCH_ANY_EFFECTIVE_TIME = -1;
+
 	protected String taskPrefix;
 	protected MultiArchiveImporter importer;
 	protected final UserInteractionHelper ui = new UserInteractionHelper(this);
@@ -52,11 +55,24 @@ public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 	}
 
 	protected MultiArchiveImporter createImporter() {
-		return new MultiArchiveImporter(this);
+		MultiArchiveImporter newImporter = new MultiArchiveImporter(this);
+		if (isPatchImport()) {
+			newImporter.setPatchReleaseVersion(PATCH_ANY_EFFECTIVE_TIME);
+		}
+		return newImporter;
+	}
+
+	/**
+	 * Override to return true to import the archive as a release patch, so rows keep the effectiveTime they carry
+	 * and replace whatever state the branch holds, even where it already has that effectiveTime or a later one.
+	 * For generators that restore published state.  Note that a release patch import does not support deletions.
+	 */
+	protected boolean isPatchImport() {
+		return false;
 	}
 
 	protected String getImportDescription() {
-		return "import";
+		return isPatchImport() ? "patch import" : "import";
 	}
 
 	protected boolean checkProceed() {

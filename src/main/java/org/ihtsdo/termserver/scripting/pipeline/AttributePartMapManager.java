@@ -113,7 +113,7 @@ public abstract class AttributePartMapManager extends AbstractMapManager {
 	 * The hard coded mapping takes precedence, so the map file's mapping for the same part is never used.
 	 * Where both map to the same concepts that has no effect, but where they differ the map file is being ignored.
 	 */
-	private void reportHardCodedMappingsAlsoInMapFile() throws TermServerScriptException {
+	private void reportHardCodedMappingsAlsoInMapFile() {
 		for (String partNum : getHardCodedMappingsAlsoInMapFile()) {
 			List<Concept> hardCoded = hardCodedMappings.get(partNum);
 			List<Concept> mapFile = partToAttributeValueMap.get(partNum);
@@ -155,11 +155,11 @@ public abstract class AttributePartMapManager extends AbstractMapManager {
 		cpm.setMapStat(STAT_NO_MAP, noMapParts.size());
 		cpm.setMapStat(STAT_MAP_FILE_MAPPINGS, partToAttributeValueMap.size());
 		cpm.setMapStat(STAT_MAP_FILE_USED, usedMapFileMappings.size());
-		cpm.setMapStat(STAT_MAP_FILE_UNUSED, partToAttributeValueMap.size() - usedMapFileMappings.size());
+		cpm.setMapStat(STAT_MAP_FILE_UNUSED, (long) partToAttributeValueMap.size() - usedMapFileMappings.size());
 		cpm.setMapStat(STAT_MAP_FILE_ONE_TO_MANY, countOneToMany(partToAttributeValueMap));
 		cpm.setMapStat(STAT_HARD_CODED, hardCodedMappings.size());
 		cpm.setMapStat(STAT_HARD_CODED_USED, usedHardCodedMappings.size());
-		cpm.setMapStat(STAT_HARD_CODED_UNUSED, hardCodedMappings.size() - usedHardCodedMappings.size());
+		cpm.setMapStat(STAT_HARD_CODED_UNUSED, (long) hardCodedMappings.size() - usedHardCodedMappings.size());
 		cpm.setMapStat(STAT_HARD_CODED_ONE_TO_MANY, countOneToMany(hardCodedMappings));
 		cpm.setMapStat(STAT_HARD_CODED_IN_MAP_FILE, getHardCodedMappingsAlsoInMapFile().size());
 	}
