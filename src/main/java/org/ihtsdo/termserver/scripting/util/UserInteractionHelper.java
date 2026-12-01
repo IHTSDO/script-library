@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import static org.snomed.otf.script.Script.print;
+import static org.snomed.otf.script.Script.println;
 
 /**
  * Common questions for interactive scripts.  Pressing return always accepts the default shown in square brackets.
@@ -63,6 +64,28 @@ public class UserInteractionHelper {
 			response = readLine().toUpperCase();
 		}
 		return response;
+	}
+
+	/**
+	 * List the environments (as loaded from environments.txt) and ask until a valid one is chosen.
+	 * @return the chosen environment's url
+	 */
+	public String askEnvironment(String label, String[] environments, String defaultUrl) {
+		println(label + ":");
+		int defaultIdx = Arrays.asList(environments).indexOf(defaultUrl);
+		for (int i = 0; i < environments.length; i++) {
+			println("  " + i + ": " + environments[i]);
+		}
+		while (true) {
+			print("Choice" + (defaultIdx < 0 ? "" : " [" + defaultIdx + "]") + ": ");
+			String response = readLine();
+			if (response.isEmpty() && defaultIdx >= 0) {
+				return environments[defaultIdx];
+			}
+			if (response.matches("\\d+") && Integer.parseInt(response) < environments.length) {
+				return environments[Integer.parseInt(response)];
+			}
+		}
 	}
 
 	/**
