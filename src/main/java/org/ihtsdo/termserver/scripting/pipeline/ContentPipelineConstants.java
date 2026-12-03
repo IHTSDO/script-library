@@ -21,6 +21,11 @@ public interface ContentPipelineConstants {
 	String TAB_MAP_ME = "Map Me!";
 	String TAB_IMPORT_STATUS = "Import Status";
 	String TAB_STATS = "Property Stats";
+	String TAB_ITEMS_OF_INTEREST = "Items of Interest";
+	String ITEMS_OF_INTEREST_COLUMNS = "Reason Included, Display Name, Template, Outcome, Issues, Unmapped Parts";
+
+	int FILE_IDX_ITEMS_OF_INTEREST = 6;
+	String NOT_IN_MAIN_FILE = "Not known in main external concept file";
 
 	String NAME = "NAME";
 }

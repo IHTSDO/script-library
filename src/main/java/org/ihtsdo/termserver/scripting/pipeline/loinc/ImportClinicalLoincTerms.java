@@ -35,7 +35,8 @@ public class ImportClinicalLoincTerms extends LoincScript {
 			TAB_MODELING_ISSUES,
 			TAB_PROPOSED_MODEL_COMPARISON,
 			TAB_IMPORT_STATUS,
-			TAB_STATS};
+			TAB_STATS,
+			TAB_ITEMS_OF_INTEREST};
 
 	public static void main(String[] args) throws TermServerScriptException {
 		new ImportClinicalLoincTerms().ingestExternalContent(args);
@@ -54,7 +55,8 @@ public class ImportClinicalLoincTerms extends LoincScript {
 				"LoincNum, Item of Interest, LoincName, Template, Issues, details",
 				"LoincNum, Item of Interest, SCTID, This Iteration, Template, Differences, Proposed Descriptions, Previous Descriptions, Proposed Model, Previous Model, "  + COMMON_LOINC_COLUMNS,
 				"Concept, FSN, SemTag, Severity, Action, LoincNum, Descriptions, Expression, Status, , ",
-				"Property, In Scope, Included, Included in Top 2K, Excluded, Excluded in Top 2K"
+				"Property, In Scope, Included, Included in Top 2K, Excluded, Excluded in Top 2K",
+				"LoincNum, " + ITEMS_OF_INTEREST_COLUMNS
 		};
 
 		postInit(tabNames, columnHeadings);
@@ -93,7 +95,9 @@ public class ImportClinicalLoincTerms extends LoincScript {
 			LoincTerm loincTerm = entry.getKey();
 			Concept target = entry.getValue();
 			if (!hasConflictingAlternateIdentifier(loincTerm, target, altIdentifierMap)) {
-				successfullyModelled.add(LoincTemplatedConceptClinicalMap.create(loincTerm, target));
+				TemplatedConcept tc = LoincTemplatedConceptClinicalMap.create(loincTerm, target);
+				successfullyModelled.add(tc);
+				itemsOfInterestHelper.recordModelled(tc);
 				incrementSummaryCount(CONTENT_COUNT, "Content added - " + CLINICAL_MAP);
 			}
 		}
@@ -119,6 +123,7 @@ public class ImportClinicalLoincTerms extends LoincScript {
 
 	private void reportConflict(String loincNum, String detail) {
 		LOGGER.error("{}: {}", loincNum, detail);
+		itemsOfInterestHelper.recordRejection(loincNum, detail);
 		reportMapIssue(loincNum, "", Severity.CRITICAL, "LOINC alternate identifier conflict, term skipped", detail);
 		incrementSummaryCount(CLINICAL_MAP, "CRITICAL - LOINC alternate identifier conflict");
 	}

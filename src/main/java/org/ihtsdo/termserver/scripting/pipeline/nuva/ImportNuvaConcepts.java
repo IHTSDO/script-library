@@ -26,7 +26,8 @@ public class ImportNuvaConcepts extends ContentPipelineManager implements NuvaCo
 			TAB_MODELING_ISSUES,
 			TAB_PROPOSED_MODEL_COMPARISON,
 			TAB_IMPORT_STATUS,
-			TAB_STATS};
+			TAB_STATS,
+			TAB_ITEMS_OF_INTEREST};
 	
 	public static void main(String[] args) throws TermServerScriptException {
 		new ImportNuvaConcepts().ingestExternalContent(args);
@@ -44,7 +45,8 @@ public class ImportNuvaConcepts extends ContentPipelineManager implements NuvaCo
 				"NUVANum, Item of Interest, SCTID, This Iteration, Template, Differences, Proposed Descriptions, Previous Descriptions, Proposed Model, Previous Model, detail, detail, detail, detail",
 				"SCTID, FSN, SemTag, Severity, Action, , Descriptions, Stated Expression, , ",
 				"Concept, FSN, SemTag, Severity, Action, NUVANum, Descriptions, Expression, Status, , ",
-				"Category, NUVANum, Detail, , , "
+				"Category, NUVANum, Detail, , , ",
+				"NUVANum, " + ITEMS_OF_INTEREST_COLUMNS
 		};
 
 		super.postInit(GFOLDER_NUVA, tabNames, columnHeadings, false);

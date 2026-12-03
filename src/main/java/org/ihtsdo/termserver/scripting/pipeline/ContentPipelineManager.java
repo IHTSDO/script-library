@@ -68,6 +68,7 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 	protected int additionalThreadCount = 0;
 	protected Set<TemplatedConcept> successfullyModelled = new HashSet<>();
 	protected Set<TemplatedConcept> inactivatedConcepts = new HashSet<>();
+	protected final ItemsOfInterestHelper itemsOfInterestHelper = new ItemsOfInterestHelper(this);
 	protected boolean includeShortNameDescription = true;
 	protected boolean includeShortNameAsPreferredTerm = false;
 	protected boolean includeLongNameDescription = false;
@@ -97,6 +98,7 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 			conceptCreator.initialiseDeltaGeneratorSpecifics(new String[]{"-nS",this.getNamespace(), "-m", getExternalContentModuleId()});
 			TemplatedConcept.initialise(this);
 			loadSupportingInformation();
+			loadItemsOfInterest();
 			importPartMap();
 			preModelling();
 			doModeling();
@@ -115,6 +117,9 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 					break;
 				default:
 					throw new TermServerScriptException("Unrecognised Run Mode :" + runMode);
+			}
+			if (tabExists(TAB_ITEMS_OF_INTEREST)) {
+				itemsOfInterestHelper.reportItemsOfInterest(getTab(TAB_ITEMS_OF_INTEREST));
 			}
 			reportSummaryCounts(getTab(TAB_SUMMARY));
 			flushFiles(false);
@@ -170,10 +175,17 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 		validateTemplatedConcept(tc);
 		tc.populateAlternateIdentifier();
 
-		//Is this an item of interest?
-		if (ITEM_OF_INTEREST_MAP.containsKey(tc.getExternalIdentifier())) {
-			tc.addReasonForInterest(ITEM_OF_INTEREST_MAP.get(tc.getExternalIdentifier()));
+		for (String reasonForInterest : itemsOfInterestHelper.getReasonsForInterest(tc.getExternalIdentifier())) {
+			tc.addReasonForInterest(reasonForInterest);
 		}
+		itemsOfInterestHelper.recordModelled(tc);
+	}
+
+	private void loadItemsOfInterest() throws TermServerScriptException {
+		if (hasInputFile(FILE_IDX_ITEMS_OF_INTEREST)) {
+			itemsOfInterestHelper.loadItemsOfInterest(getInputFile(FILE_IDX_ITEMS_OF_INTEREST));
+		}
+		itemsOfInterestHelper.addHardCodedItemsOfInterest(ITEM_OF_INTEREST_MAP);
 	}
 
 	private boolean tabExists(String tabName) {
@@ -1039,12 +1051,14 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 			if (externalConcept.getLongDisplayName() == null) {
 				LOGGER.debug("Unable to obtain display name for {}", externalConcept.getExternalIdentifier());
 			} else if (normaliseLCN(externalConcept).contains(" " + objectionableWord + " ")) {
+				String issue = "Contains objectionable word - " + objectionableWord;
 				report(getTab(TAB_MODELING_ISSUES),
 						externalConcept.getExternalIdentifier(),
 						"",
 						externalConcept.getLongDisplayName(),
 						"",
-						"Contains objectionable word - " + objectionableWord);
+						issue);
+				itemsOfInterestHelper.recordRejection(externalConcept.getExternalIdentifier(), issue);
 				return true;
 			}
 		}
@@ -1064,9 +1078,17 @@ public abstract class ContentPipelineManager extends TermServerScript implements
 					"N/A",
 					"N/A",
 					"Failed integrity. Identifier " + externalIdentifier + " from detail file, not known in main external concept file.");
+			itemsOfInterestHelper.recordRejection(externalIdentifier, NOT_IN_MAIN_FILE);
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * LE-195 Our best guess at why an item of interest never reached modelling.  Imports can override to say more.
+	 */
+	public String explainUnaccountedItem(String externalIdentifier) {
+		return externalConceptMap.containsKey(externalIdentifier) ? "" : NOT_IN_MAIN_FILE;
 	}
 	
 	

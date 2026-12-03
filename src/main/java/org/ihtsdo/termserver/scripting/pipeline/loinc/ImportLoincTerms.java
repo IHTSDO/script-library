@@ -27,6 +27,8 @@ public class ImportLoincTerms extends LoincScript implements LoincScriptConstant
 //	-f3 "/Users/peter/GDrive/018_Loinc/2026/2.83/LDT1.tsv"
 //	-f4 "/Users/peter/GDrive/018_Loinc/2026/2.83/LOINC Part to SNOMED CT Concept Map_0.2.9.tsv"
 //	-f5 /Users/peter/GDrive/018_Loinc/2025/2.81/2025_08_05_Panel_Terms.tsv
+//	-f6 (optional) Items of Interest, one LoincNum per line in the first column, eg
+//		"/Users/peter/GDrive/018_Loinc/2026/2.84/tickets/LE-195_Feijke_analysis/missing.tsv"
 
 
 	private final Set<UUID> existingEnGbLangRefsetIds = new HashSet<>();
@@ -43,8 +45,9 @@ public class ImportLoincTerms extends LoincScript implements LoincScriptConstant
 			TAB_MAP_ME,
 			TAB_IMPORT_STATUS,
 			TAB_STATS,
-			TAB_MAP_STATS};
-	
+			TAB_MAP_STATS,
+			TAB_ITEMS_OF_INTEREST};
+
 	public static void main(String[] args) throws TermServerScriptException {
 		new ImportLoincTerms().ingestExternalContent(args);
 	}
@@ -119,7 +122,8 @@ public class ImportLoincTerms extends LoincScript implements LoincScriptConstant
 				"PartNum, PartName, PartType, Needed for High Usage Mapping, Needed for Highest Usage Mapping, PriorityIndex, Usage Count,Top Priority Usage, Higest Rank, HighestUsageCount",
 				"Concept, FSN, SemTag, Severity, Action, LoincNum, Descriptions, Expression, Status, , ",
 				"Property, In Scope, Included, Included in Top 2K, Excluded, Excluded in Top 2K",
-				"Item, Count, , "
+				"Item, Count, , ",
+				"LoincNum, " + ITEMS_OF_INTEREST_COLUMNS
 		};
 
 		postInit(tabNames, columnHeadings);
@@ -169,6 +173,26 @@ public class ImportLoincTerms extends LoincScript implements LoincScriptConstant
 				"LP38359-3", "LE-176",
 				"LP7589-7", "LE-176"
 		));
+	}
+
+	@Override
+	public String explainUnaccountedItem(String loincNum) {
+		LoincTerm loincTerm = getLoincTerm(loincNum);
+		if (loincTerm == null) {
+			return super.explainUnaccountedItem(loincNum);
+		}
+
+		List<String> explanations = new ArrayList<>();
+		if (LOINC_CLASSTYPE_CLINICAL.equals(loincTerm.getClassType())) {
+			explanations.add("Clinical term (CLASSTYPE 2) - handled by ImportClinicalLoincTerms");
+		}
+		if (!loincDetailMapOfMaps.containsKey(loincNum)) {
+			explanations.add("Not in LOINC detail file (-f" + FILE_IDX_LOINC_DETAIL + ")");
+		}
+		if (!"ACTIVE".equals(loincTerm.getStatus())) {
+			explanations.add("Status: " + loincTerm.getStatus());
+		}
+		return String.join(",\n", explanations);
 	}
 
 	@Override

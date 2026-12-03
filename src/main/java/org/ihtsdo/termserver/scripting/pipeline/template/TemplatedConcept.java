@@ -59,6 +59,9 @@ public abstract class TemplatedConcept implements ScriptConstants, ConceptWrappe
 
 	protected Set<String> reasonsForInterest;
 
+	//Unlike the static partNumsUnmapped, just the parts this concept failed to map
+	private final Set<String> unmappedParts = new LinkedHashSet<>();
+
 	public static void initialise(ContentPipelineManager cpm) throws TermServerScriptException {
 		TemplatedConcept.cpm = cpm;
 		TemplatedConcept.gl = cpm.getGraphLoader();
@@ -241,6 +244,7 @@ public abstract class TemplatedConcept implements ScriptConstants, ConceptWrappe
 		} else if (!expectNullMap && !cpm.getMappingsAllowedAbsent().contains(part.getPartNumber())){
 			//Record the fact that we failed to find a map on a per-part basis
 			partNumsUnmapped.add(part.getPartNumber());
+			addUnmappedPart(part.getPartNumber());
 
 			cpm.incrementSummaryCount("Part Mapping Processing", "Mapped unsuccessfully");
 			String issue = "Not Mapped - " + part.getPartTypeName() + " | " + part.getPartNumber() + "| " + part.getPartName();
@@ -600,6 +604,14 @@ public abstract class TemplatedConcept implements ScriptConstants, ConceptWrappe
 			reasonsForInterest = new HashSet<>();
 		}
 		reasonsForInterest.add(reasonForInterest);
+	}
+
+	public void addUnmappedPart(String partNum) {
+		unmappedParts.add(partNum);
+	}
+
+	public Set<String> getUnmappedParts() {
+		return unmappedParts;
 	}
 
 }

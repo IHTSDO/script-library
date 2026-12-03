@@ -82,6 +82,7 @@ public abstract class AttributePartMapManager extends AbstractMapManager {
 			//Some special rules exist for certain parts, so we don't need to report if we have one of those.
 			String partStr = parts.get(partNum) == null ? "Part Not Known - " + partNum : parts.get(partNum).toString();
 			tc.getConcept().addIssue("No attribute mapping available for " + partStr);
+			tc.addUnmappedPart(partNum);
 			cpm.addMissingMapping(partNum, tc.getExternalIdentifier());
 		}
 		return new ArrayList<>();

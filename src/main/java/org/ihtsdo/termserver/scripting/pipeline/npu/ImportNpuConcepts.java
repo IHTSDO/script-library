@@ -43,7 +43,8 @@ public class ImportNpuConcepts extends ContentPipelineManager implements NpuScri
 			TAB_MAP_ME,
 			TAB_IMPORT_STATUS,
 			TAB_STATS,
-			TAB_MAP_STATS};
+			TAB_MAP_STATS,
+			TAB_ITEMS_OF_INTEREST};
 
 	public static void main(String[] args) throws TermServerScriptException {
 		new ImportNpuConcepts().ingestExternalContent(args);
@@ -63,7 +64,8 @@ public class ImportNpuConcepts extends ContentPipelineManager implements NpuScri
 				"NPU Element Code, Element Name, Category, High Usage, Highest Usage, , Concepts Affected, , , ",
 				"PartNum, PartName, PartType, Needed for High Usage Mapping, Needed for Highest Usage Mapping, PriorityIndex, Usage Count,Top Priority Usage, Higest Rank, HighestUsageCount",
 				"Category, NpuNum, Detail, , , ",
-				"Item, Count, , "
+				"Item, Count, , ",
+				"NpuNum, " + ITEMS_OF_INTEREST_COLUMNS
 		};
 
 		super.postInit(GFOLDER_NPU, tabNames, columnHeadings, false);
