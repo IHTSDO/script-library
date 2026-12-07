@@ -112,7 +112,9 @@ public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 			initialiseSnomedServiceClients();
 		}
 
+		//A source archive can't be imported into, so there's no current project to offer
 		boolean useCurrentProject = !StringUtils.isEmpty(projectName)
+				&& !projectName.endsWith(ZIP_EXTENSION)
 				&& ui.askYesNo("Use current project - " + projectName, true);
 		if (!useCurrentProject) {
 			projectName = ui.askWithDefault("Import onto which project?", "");

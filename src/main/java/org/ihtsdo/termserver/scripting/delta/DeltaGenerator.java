@@ -65,7 +65,7 @@ public abstract class DeltaGenerator extends TermServerScript {
 	protected String targetModuleId = SCTID_CORE_MODULE;
 	private ModuleMetadata packageMetadata;
 
-	private static final String ZIP_EXTENSION = ".zip";
+	protected static final String ZIP_EXTENSION = ".zip";
 	protected static final String BASE_STORAGE_DIRECTORY_ARG = "--baseStorageDir";
 	private static final String CODE_SYSTEM_PREFIX = "SNOMEDCT-";
 	protected String[] targetLangRefsetIds = new String[] { "900000000000508004",   //GB
