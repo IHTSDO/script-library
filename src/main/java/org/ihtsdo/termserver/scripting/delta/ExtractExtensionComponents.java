@@ -159,23 +159,20 @@ public class ExtractExtensionComponents extends DeltaGeneratorWithAutoImport {
 	}
 
 	// Use this method for loading standalone edition (no dependencies) archives that are present locally in the /releases folder.
-	// For other scenarios replace it with the superclass' method that makes use of the Module Storage Coordinator.
+	// For other scenarios, or an archive not found there, fall back to the superclass' method that makes use of the Module Storage Coordinator.
 	@Override
 	protected void loadProjectSnapshot() throws TermServerScriptException {
 		SnapshotConfiguration config = getSnapshotConfiguration();
+		File archive = new File("releases/" + project.getKey());
 
-		if (project.getKey().endsWith(".zip")) {
+		if (project.getKey().endsWith(".zip") && archive.canRead()) {
 			config.setSource(this.project.getKey());
-			File archive = new File("releases/" + config.getSource());
-			if (!archive.canRead()) {
-				throw new TermServerScriptException("Unable to read " + archive);
-			}
 			ArchiveImporter archiveImporter = new ArchiveImporter(gl, config);
 			archiveImporter.loadArchive(archive, FileType.SNAPSHOT, true);
 
 			this.setReportName((String)null);
 		} else {
-			super.loadProjectSnapshot(); //Default behaviour if we're working with projects
+			super.loadProjectSnapshot(); //Default behaviour if we're working with projects, or the archive isn't local
 		}
 	}
 
