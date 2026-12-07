@@ -309,6 +309,13 @@ public abstract class DeltaGenerator extends TermServerScript {
 	}
 
 	/**
+	 * The target module offered as the default when asking the user, eg core for promotion to the International Edition
+	 */
+	protected String getProposedTargetModuleId() {
+		return targetModuleId;
+	}
+
+	/**
 	 * If no namespace has been specified, but we know we're working with an extension module,
 	 * then that module's SCTID tells us the namespace
 	 */
@@ -350,6 +357,7 @@ public abstract class DeltaGenerator extends TermServerScript {
 			targetModuleId = sourceModuleIds.contains(targetModuleId) ? targetModuleId : firstSourceModule;
 			println("Components will keep their existing module, target module: " + targetModuleId);
 		} else {
+			targetModuleId = getProposedTargetModuleId();
 			print("Outputting with what targetModule? [" + targetModuleId + "]: ");
 			response = STDIN.nextLine().trim();
 			if (!response.isEmpty()) {

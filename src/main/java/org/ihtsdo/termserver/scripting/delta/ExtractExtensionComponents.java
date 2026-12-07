@@ -37,7 +37,7 @@ public class ExtractExtensionComponents extends DeltaGeneratorWithAutoImport {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ExtractExtensionComponents.class);
 	private static final Integer CONCEPTS_PER_ARCHIVE = Integer.MAX_VALUE;
 	private static final boolean AUTO_IMPORT = true;
-	private static final boolean INTRA_MODULE_EXTRACTION = true; //DO NOT CHECK IN AS TRUE
+	private static final boolean INTRA_MODULE_EXTRACTION = false; //DO NOT CHECK IN AS TRUE
 	private static final boolean EXCLUDE_NON_ENGLISH_TERMS = true;
 	private static final boolean CONTAINS_REPLACEMENT_FSNS = false;  //If true, extra column needed in input file!
 	private static final boolean INCLUDE_DEPENDENCIES = true;
@@ -177,6 +177,12 @@ public class ExtractExtensionComponents extends DeltaGeneratorWithAutoImport {
 		} else {
 			super.loadProjectSnapshot(); //Default behaviour if we're working with projects
 		}
+	}
+
+	@Override
+	protected String getProposedTargetModuleId() {
+		//Usually extracting for promotion into the International Edition
+		return SCTID_CORE_MODULE;
 	}
 
 	@Override
