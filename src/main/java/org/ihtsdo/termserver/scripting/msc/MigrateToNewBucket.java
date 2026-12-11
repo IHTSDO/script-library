@@ -124,7 +124,8 @@ public class MigrateToNewBucket extends TermServerScript {
 			tempFile = downloadToTempFile(entry, s3);
 			String uploadPath = String.format("s3://%s/%s/%s_%s/%s/%s", DESTINATION_BUCKET, mscReadDirectories.get(0), entry.getCodeSystem(), entry.getModuleId(), entry.getVersion(), entry.sourceFileName());
 			LOGGER.info("... Uploading to {}", uploadPath);
-			destMsc.upload(entry.getCodeSystem(), entry.getModuleId(), entry.getVersion(), tempFile);
+			//Packages being migrated from the old buckets have already been published
+			destMsc.upload(entry.getCodeSystem(), entry.getModuleId(), entry.getVersion(), tempFile, true);
 			LOGGER.info("... Finished migration of {}.", uploadPath);
 			updateEntry(entry, MigrationStatus.DONE, Duration.between(start, Instant.now()));
 		} catch (Exception e) {
