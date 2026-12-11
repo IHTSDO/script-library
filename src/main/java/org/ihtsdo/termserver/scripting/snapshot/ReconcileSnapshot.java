@@ -71,6 +71,21 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoImport {
 		new ReconcileSnapshot().standardExecution(args);
 	}
 
+	/**
+	 * For runners such as MultiReconcileSnapshot, which collect the results of several executions
+	 */
+	public void execute(String[] args) throws TermServerScriptException {
+		standardExecution(args);
+	}
+
+	public Map<String, Map<String, Integer>> getSummaryCounts() {
+		return getSummaryCountsByCategoryMap();
+	}
+
+	public File getExportedSnapshot() {
+		return exportedSnapshot;
+	}
+
 	@Override
 	protected boolean isPatchImport() {
 		//Restoring published state, so rows must keep their effective time
