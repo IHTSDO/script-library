@@ -336,17 +336,8 @@ public abstract class DeltaGenerator extends TermServerScript {
 
 	private void checkSourceAndTargetModulesWithUser() throws TermServerScriptException {
 		determineNamespaceFromModules();
-		print("Targeting which namespace? [" + nameSpace + "]: ");
-		String response = STDIN.nextLine().trim();
-		if (!response.isEmpty()) {
-			nameSpace = response;
-		}
-
-		print("Considering which source moduleId(s)? [" + StringUtils.join(sourceModuleIds, ",") + "]: ");
-		response = STDIN.nextLine().trim();
-		if (!response.isEmpty()) {
-			sourceModuleIds = Set.of(response.split(COMMA));
-		}
+		nameSpace = ui.askWithDefault("Targeting which namespace?", nameSpace);
+		sourceModuleIds = Set.of(ui.askWithDefault("Considering which source moduleId(s)?", StringUtils.join(sourceModuleIds, COMMA)).split(COMMA));
 
 		//Are we targeting a namespace that indicates we're doing an extract without shifting the source module?
 		String firstSourceModule = sourceModuleIds.iterator().next();
@@ -358,30 +349,16 @@ public abstract class DeltaGenerator extends TermServerScript {
 			println("Components will keep their existing module, target module: " + targetModuleId);
 		} else {
 			targetModuleId = getProposedTargetModuleId();
-			print("Outputting with what targetModule? [" + targetModuleId + "]: ");
-			response = STDIN.nextLine().trim();
-			if (!response.isEmpty()) {
-				targetModuleId = response;
-			}
+			targetModuleId = ui.askWithDefault("Outputting with what targetModule?", targetModuleId);
 		}
 
-		print("Targeting which language code? [" + languageCode + "]: ");
-		response = STDIN.nextLine().trim();
-		if (!response.isEmpty()) {
-			languageCode = response;
-		}
+		languageCode = ui.askWithDefault("Targeting which language code?", languageCode);
+		targetLangRefsetIds = ui.askWithDefault("Targeting which language refset(s)?", StringUtils.join(targetLangRefsetIds, COMMA)).split(COMMA);
 
-		String langRefsetIdStr = StringUtils.join(targetLangRefsetIds, ",");
-		print("Targeting which language refset(s)? [" + langRefsetIdStr + "]: ");
-		response = STDIN.nextLine().trim();
-		if (!response.isEmpty()) {
-			targetLangRefsetIds = response.split(COMMA);
-		}
-
-		print("What's the Edition? [" + edition + "]: ");
-		response = STDIN.nextLine().trim();
-		if (!response.isEmpty()) {
-			edition = response;
+		//The edition may legitimately be left blank
+		String editionResponse = ui.askOptional("What's the Edition? [" + edition + "]");
+		if (!editionResponse.isEmpty()) {
+			edition = editionResponse;
 		}
 
 		if (sourceModuleIds.isEmpty() || targetLangRefsetIds  == null) {
@@ -396,21 +373,10 @@ public abstract class DeltaGenerator extends TermServerScript {
 			List<String> dependencies = packageMetadata.getDependencies() == null ? List.of() :
 					packageMetadata.getDependencies().stream().map(ModuleMetadata::getFilename).toList();
 			println("MSC metadata: " + projectName + " depends on " + dependencies);
-		} else if (projectName != null && projectName.endsWith(ZIP_EXTENSION)) {
-			String choice = dependencySpecified? "Y":"N";
-			if (!dependencySpecified) {
-				println("Is " + projectName + " an extension that requires a dependant edition(s) to be loaded first?");
-				print("Choice Y/N [N]: ");
-				choice = STDIN.nextLine().trim();
-			}
-
-			if (!choice.isEmpty() && choice.equalsIgnoreCase("Y")) {
-				print("Please enter the name of a dependent release archive (in releases or S3) [" + getDependencyArchives() + "]: ");
-				String response = STDIN.nextLine().trim();
-				if (!response.isEmpty()) {
-					setDependencyArchives(List.of(response));
-				}
-			}
+		} else if (projectName != null && projectName.endsWith(ZIP_EXTENSION)
+				&& (dependencySpecified || ui.askYesNo("Is " + projectName + " an extension that requires a dependant edition(s) to be loaded first", false))) {
+			String currentArchives = getDependencyArchives() == null ? "" : String.join(COMMA, getDependencyArchives());
+			setDependencyArchives(List.of(ui.askWithDefault("Please enter the name of a dependent release archive (in releases or S3)", currentArchives)));
 		}
 	}
 

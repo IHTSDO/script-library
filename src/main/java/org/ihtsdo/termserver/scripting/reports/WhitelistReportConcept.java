@@ -5,7 +5,6 @@ import org.ihtsdo.termserver.scripting.JobClass;
 import org.ihtsdo.termserver.scripting.client.ReportingServerClient;
 import org.ihtsdo.termserver.scripting.domain.Concept;
 import org.ihtsdo.termserver.scripting.domain.ExecutionOptions;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 import org.ihtsdo.termserver.scripting.util.WhitelistHelper;
 import org.snomed.otf.scheduler.domain.Job;
 import org.snomed.otf.scheduler.domain.WhiteListedConcept;
@@ -37,7 +36,6 @@ public class WhitelistReportConcept extends TermServerReport implements JobClass
 	private static final String RELEASE_ISSUES_REPORT = "Release Issues Report";
 	private static final String SCTID_PATTERN = "\\d{6,18}";
 
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 
 	private String reportName;
 	private String codeSystem;

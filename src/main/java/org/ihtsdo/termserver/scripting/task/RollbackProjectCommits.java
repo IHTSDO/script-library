@@ -13,7 +13,6 @@ import org.ihtsdo.termserver.scripting.reports.TermServerReport;
 import org.ihtsdo.termserver.scripting.snapshot.TBCHelper;
 import org.ihtsdo.termserver.scripting.util.MultiArchiveImporter;
 import org.ihtsdo.termserver.scripting.util.RollbackBranch;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 import org.snomed.otf.scheduler.domain.Job;
 
 import java.io.File;
@@ -51,7 +50,6 @@ public class RollbackProjectCommits extends TermServerReport implements JobClass
 	private List<Task> projectTasks = new ArrayList<>();
 	private final List<Task> tasksRolledBack = new ArrayList<>();
 	private File savedExport = null;
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 
 	public static void main(String[] args) throws TermServerScriptException {
 		ExecutionOptions options = new ExecutionOptions().withNoSnapshotImport();

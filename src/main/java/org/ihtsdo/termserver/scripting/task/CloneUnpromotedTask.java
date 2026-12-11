@@ -13,7 +13,6 @@ import org.ihtsdo.termserver.scripting.fixes.BatchFix;
 import org.ihtsdo.termserver.scripting.reports.TermServerReport;
 import org.ihtsdo.termserver.scripting.snapshot.TBCHelper;
 import org.ihtsdo.termserver.scripting.util.RollbackBranch;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 import org.snomed.otf.scheduler.domain.Job;
 
 import java.io.File;
@@ -33,7 +32,6 @@ public class CloneUnpromotedTask extends TermServerReport implements JobClass {
 	private static final DateTimeFormatter FILE_TIMESTAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
 	private static final String CLONED_TASK_PREFIX = "CLONED TASK: ";
 
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 
 	public static void main(String[] args) throws TermServerScriptException {
 		ExecutionOptions options = new ExecutionOptions().withNoSnapshotImport();

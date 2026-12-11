@@ -16,7 +16,6 @@ import org.ihtsdo.termserver.scripting.domain.*;
 import org.ihtsdo.termserver.scripting.util.DialectChecker;
 import org.ihtsdo.termserver.scripting.util.SnomedUtils;
 import org.ihtsdo.termserver.scripting.util.DrugUtils;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 import org.ihtsdo.termserver.scripting.util.WhitelistHelper;
 import org.snomed.otf.scheduler.domain.WhiteListedConcept;
 
@@ -69,7 +68,6 @@ public class GenerateDialectCounterparts extends DeltaGenerator implements Scrip
 		DIALECT_WORD_TABS.put(BLOOD_TAB, Pattern.compile("haem|^hem|aemi|emia|emic|leucocyt|leukocyt|thalass", Pattern.CASE_INSENSITIVE));
 	}
 
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 	private DialectChecker dialectChecker;
 	private Set<String> manuallySkippedConceptIds = new HashSet<>();
 	private String whiteListCodeSystem;

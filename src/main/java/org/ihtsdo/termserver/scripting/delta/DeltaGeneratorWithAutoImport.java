@@ -4,7 +4,6 @@ import org.ihtsdo.otf.exception.TermServerScriptException;
 import org.ihtsdo.otf.utils.FileUtils;
 import org.ihtsdo.otf.utils.StringUtils;
 import org.ihtsdo.termserver.scripting.util.MultiArchiveImporter;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -17,7 +16,6 @@ public class DeltaGeneratorWithAutoImport extends DeltaGenerator {
 
 	protected String taskPrefix;
 	protected MultiArchiveImporter importer;
-	protected final UserInteractionHelper ui = new UserInteractionHelper(this);
 	private File archive;
 	private final List<File> archivesCreatedDuringThisRun = new ArrayList<>();
 

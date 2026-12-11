@@ -10,7 +10,6 @@ import org.ihtsdo.otf.resourcemanager.ResourceManager;
 import org.ihtsdo.termserver.scripting.JobClass;
 import org.ihtsdo.termserver.scripting.domain.ExecutionOptions;
 import org.ihtsdo.termserver.scripting.reports.TermServerReport;
-import org.ihtsdo.termserver.scripting.util.UserInteractionHelper;
 import org.snomed.module.storage.MetadataDiscrepancy;
 import org.snomed.module.storage.ModuleStorageCoordinator;
 import org.snomed.module.storage.ModuleStorageCoordinatorException;
@@ -50,7 +49,6 @@ public class CheckMscMetadata extends TermServerReport implements JobClass {
 	private static final String DERIVATIVE_MODULES = "_(1119411007|1119414004|1157359004|1303956008|715152001|718292005"
 			+ "|721230008|827022005|466707005|784009001|816211006|890195008|999991001000101)/";
 
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 	//Recorded as asked, then written to the Summary tab once it exists
 	private final List<String[]> runDetails = new ArrayList<>();
 

@@ -34,7 +34,6 @@ public class CopyReportWhitelist extends TermServerReport implements JobClass {
 	private static final String FAILED = "FAILED";
 	private static final String RELEASE_ISSUES_REPORT = "Release Issues Report";
 
-	private final UserInteractionHelper ui = new UserInteractionHelper(this);
 
 	private String reportName;
 	private String codeSystem;
