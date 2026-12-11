@@ -92,6 +92,12 @@ public class ReconcileSnapshot extends DeltaGeneratorWithAutoImport {
 		runDetails.add(new String[] {RUN_DETAILS, "Project", project.getKey() + " on " + project.getBranchPath()});
 		inScopeModules.forEach(m -> runDetails.add(new String[] {RUN_DETAILS, "In scope module", m}));
 
+		//Without the published packages, there's nothing to reconcile against, so don't pay for the export
+		List<String> missingPackages = findMissingSnapshotPackages();
+		if (!missingPackages.isEmpty()) {
+			throw new TermServerScriptException("Unable to construct the published snapshot for " + project.getBranchPath() + ", missing: " + String.join(", ", missingPackages));
+		}
+
 		//Export now, so it lines up as closely as possible with the delta exported for the constructed snapshot
 		if (hasInputFile(0)) {
 			exportedSnapshot = getInputFile(0);
